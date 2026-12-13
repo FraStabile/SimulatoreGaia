@@ -1,0 +1,6 @@
+# Materiale personale della tesi: resta solo in locale
+Abstract Tesi.MD
+PROMPT_CLAUDE_CODE.md
+
+.DS_Store
+node_modules/

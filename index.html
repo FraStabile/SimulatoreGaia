@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro della simbiosi · simulatore SYMBIOSIS e HUB4AIT</title>
+  <meta name="description" content="Simulatore dimostrativo di simbiosi industriale con imprese reali della Campania e un caso fittizio: matching tra imprese, fattibilità normativa ed economica, schede in prosa.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="salta" href="#main">Vai al contenuto</a>
+
+  <header class="testata">
+    <div class="cartiglio-titolo">
+      <p class="kicker">Simulatore dimostrativo · imprese ASI della Campania · flussi ipotetici</p>
+      <h1>Registro della simbiosi</h1>
+    </div>
+    <nav class="viste" aria-label="Viste del simulatore">
+      <button type="button" data-vista="simbiosi"><span>SYMBIOSIS</span><small>impresa</small></button>
+      <button type="button" data-vista="hub"><span>HUB4AIT</span><small>area</small></button>
+      <button type="button" data-vista="scenari"><span>Scenari</span><small>confronto</small></button>
+      <button type="button" data-vista="report"><span>Report</span><small>caso studio</small></button>
+      <button type="button" data-vista="limiti"><span>Limiti</span><small>ipotesi</small></button>
+    </nav>
+    <p id="avvisi" class="avvisi" role="status" aria-live="polite"></p>
+  </header>
+
+  <div class="corpo">
+    <aside class="pannello" id="pannello" aria-label="Parametri di simulazione"></aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+
+  <dialog id="dialogo" class="dialogo" aria-labelledby="dialogo-titolo"></dialog>
+  <input type="file" id="file-import" accept="application/json,.json" hidden>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

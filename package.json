@@ -1,0 +1,11 @@
+{
+  "name": "simulatore-gaia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulatore dimostrativo di simbiosi industriale (SYMBIOSIS e HUB4AIT) con dati fittizi.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}
