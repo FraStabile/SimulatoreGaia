@@ -25,6 +25,7 @@ export const CONDIZIONI_END_OF_WASTE = [
 export const ETICHETTE_ESITO = {
   sottoprodotto: 'Sottoprodotto riconoscibile',
   end_of_waste: 'Serve End of Waste caso per caso',
+  end_of_waste_rispettato: 'End of Waste rispettato',
   rifiuto: 'Resta rifiuto',
   verifica_specifica: 'Verifica specifica con l’ente competente',
 };
@@ -43,11 +44,16 @@ function discordanza(dichiarato, esito, tipo) {
   if (dichiarato === 'rifiuto' && esito === 'sottoprodotto') {
     return 'Dichiarato come rifiuto, ma le condizioni del sottoprodotto risultano soddisfatte: va verificato.';
   }
+  if (dichiarato === 'end_of_waste' && esito !== 'end_of_waste_rispettato') {
+    return 'Dichiarato End of Waste, ma non tutte le condizioni dell’art. 184-ter risultano soddisfatte.';
+  }
   return null;
 }
 
 // Regola di esito:
 // - energia e acqua: verifica specifica (il quadro dei materiali non si applica tale quale);
+// - dichiarato End of Waste e tutte e quattro le condizioni dell'art. 184-ter soddisfatte:
+//   End of Waste rispettato (il materiale ha cessato di essere rifiuto, nessuna procedura da avviare);
 // - tutte le condizioni del sottoprodotto soddisfatte: sottoprodotto;
 // - nessuna condizione End of Waste esclusa (nessun "no"): End of Waste caso per caso;
 // - altrimenti: resta rifiuto.
@@ -59,9 +65,11 @@ export function valutaQualificazione(flusso) {
 
   const spSoddisfatte = sottoprodotto.every((c) => c.valore === 'si');
   const eowNonEsclusa = endOfWaste.every((c) => c.valore !== 'no');
+  const eowRispettato = flusso.statoDichiarato === 'end_of_waste' && endOfWaste.every((c) => c.valore === 'si');
 
   let esito;
   if (tipo !== 'materiale') esito = 'verifica_specifica';
+  else if (eowRispettato) esito = 'end_of_waste_rispettato';
   else if (spSoddisfatte) esito = 'sottoprodotto';
   else if (eowNonEsclusa) esito = 'end_of_waste';
   else esito = 'rifiuto';

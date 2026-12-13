@@ -14,7 +14,8 @@ export const PARAMETRI_ECONOMICI = {
   // Costo annuo degli adempimenti completi per un flusso che resta rifiuto, in € (ipotesi).
   costoAdempimentiRifiuto: 15000,
   // Mesi di partenza per l'avvio, per esito normativo (stima indicativa).
-  tempiBaseMesi: { sottoprodotto: 3, verifica_specifica: 4, end_of_waste: 9, rifiuto: 12 },
+  // End of Waste rispettato: nessuna procedura da avviare, stessi tempi del sottoprodotto (scelta del modello).
+  tempiBaseMesi: { sottoprodotto: 3, end_of_waste_rispettato: 3, verifica_specifica: 4, end_of_waste: 9, rifiuto: 12 },
 };
 
 // Coefficienti ambientali: tCO₂ evitate per unità del flusso (t o MWh).

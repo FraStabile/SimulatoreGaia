@@ -71,7 +71,8 @@ export const DISTANZA_SCALA_BATCH = 1.5;
 // Nel modello batch la fornitura è più precaria: la continuità vale questa quota.
 export const FATTORE_PRECARIETA_BATCH = 0.85;
 
-const PUNTI_NORMATIVI = { sottoprodotto: 100, verifica_specifica: 70, end_of_waste: 55, rifiuto: 15 };
+// End of Waste rispettato vale quanto il sottoprodotto: il materiale non è più rifiuto e non resta procedura da avviare.
+const PUNTI_NORMATIVI = { sottoprodotto: 100, end_of_waste_rispettato: 100, verifica_specifica: 70, end_of_waste: 55, rifiuto: 15 };
 
 export const STATI = {
   realizzabile: { label: 'Realizzabile', tono: 'verde' },
@@ -190,7 +191,12 @@ export function valutaCoppia({ out, inp, impOut, impIn }, p) {
     };
   }
 
+  // La quantità in ingresso è la quota di materia prima seconda che il ricevente può integrare
+  // accanto alla materia vergine, non il suo fabbisogno totale: il flusso non deve coprire il fabbisogno.
+  // Il criterio misura quindi quanta parte del flusso offerto trova impiego presso il ricevente.
   const qMatch = Math.min(out.quantita, inp.quantita);
+  const utilizzo = out.quantita > 0 ? qMatch / out.quantita : 0;
+  // Quota dell'integrazione possibile occupata dal flusso: solo informativa, non entra nel punteggio.
   const copertura = inp.quantita > 0 ? Math.min(1, out.quantita / inp.quantita) : 0;
   const qf = qualitaFactor(out.qualita, inp.qualita);
   const contPair = Math.min(CONTINUITA[out.continuita] ?? 0.5, CONTINUITA[inp.continuita] ?? 0.5)
@@ -205,7 +211,7 @@ export function valutaCoppia({ out, inp, impOut, impIn }, p) {
     distanza: distanzaKm <= DISTANZA_NEUTRA_KM
       ? 100
       : clamp(100 * (1 - (distanzaKm - DISTANZA_NEUTRA_KM) / Math.max(1, limiteKm - DISTANZA_NEUTRA_KM)), 0, 100),
-    quantita: 100 * copertura * contPair,
+    quantita: 100 * utilizzo * contPair,
     normativa: PUNTI_NORMATIVI[normativa.esito],
     economia: economia.scoreEconomico,
   };
@@ -213,7 +219,7 @@ export function valutaCoppia({ out, inp, impOut, impIn }, p) {
   const spiegazioni = {
     flusso: `Affinità tra le categorie ${fmtPct(compat)}; qualità ${qf === 1 ? 'sufficiente' : qf >= 0.6 ? 'di poco sotto la richiesta' : 'insufficiente'}.`,
     distanza: `${fmtNum(distanzaKm, 1)} km in linea d’aria, su un limite di ${fmtNum(limiteKm)} km.`,
-    quantita: `La fornitura copre il ${fmtPct(copertura)} del fabbisogno; continuità del rapporto ${fmtPct(contPair)}.`,
+    quantita: `Il ricevente integra il ${fmtPct(utilizzo)} del flusso offerto, a parziale sostituzione della materia vergine; continuità del rapporto ${fmtPct(contPair)}.`,
     normativa: `Esito: ${ETICHETTE_ESITO[normativa.esito]}.`,
     economia: `Vantaggio netto stimato ${fmtEuro(economia.netto)} l’anno.`,
   };
@@ -256,6 +262,7 @@ export function valutaCoppia({ out, inp, impOut, impIn }, p) {
     distanzaKm,
     limiteKm,
     qMatch,
+    utilizzo,
     copertura,
     contPair,
     qf,

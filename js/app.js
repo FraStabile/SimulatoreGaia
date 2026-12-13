@@ -28,7 +28,7 @@ const FASI = [
 ];
 
 const QUALITA_TESTO = { 1: 'grezzo o non trattato', 2: 'trattato in parte', 3: 'pronto all’uso' };
-const TONO_ESITO = { sottoprodotto: 'verde', end_of_waste: 'ocra', rifiuto: 'bordeaux', verifica_specifica: 'grigio' };
+const TONO_ESITO = { sottoprodotto: 'verde', end_of_waste_rispettato: 'verde', end_of_waste: 'ocra', rifiuto: 'bordeaux', verifica_specifica: 'grigio' };
 const SI_NO_DUBBIO = { si: 'Sì', no: 'No', dubbio: 'Dubbio' };
 
 const INFORMAZIONI_PARAMETRI = {
@@ -569,7 +569,8 @@ function dettaglioMatch(m, p) {
           <dl class="dati-analisi">
             <div><dt>Affinità delle categorie</dt><dd>${fmtPct(m.compat)}</dd></div>
             <div><dt>Qualità</dt><dd>L${m.out.qualita} offerto / L${m.inp.qualita} richiesto</dd></div>
-            <div><dt>Copertura del fabbisogno</dt><dd>${fmtPct(m.copertura)}</dd></div>
+            <div><dt>Flusso integrato dal ricevente</dt><dd>${fmtPct(m.utilizzo)}</dd></div>
+            <div><dt>Quota dell’integrazione possibile</dt><dd>${fmtPct(m.copertura)}</dd></div>
             <div><dt>Continuità del rapporto</dt><dd>${fmtPct(m.contPair)}</dd></div>
             <div><dt>Distanza</dt><dd>${fmtNum(m.distanzaKm, 1)} km su ${fmtNum(m.limiteKm)} km</dd></div>
           </dl>

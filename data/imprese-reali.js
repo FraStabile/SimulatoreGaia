@@ -10,22 +10,21 @@
 //   (rPET 20.000 t; input PET 25.000 t; scarti Aristea 117 + 130 t; capacità Nappi Sud 4.000 e 111.111 t;
 //   SRI Sorting 111.000 t; piattaforma macero 45.000 t; imballaggi Di Mauro 2.322 t in totale).
 // - IPOTESI (campo `nota` del flusso): le quantità che il PDF non riporta, la ripartizione carta/plastica
-//   di Di Mauro, i costi in €/t, la qualità e i requisiti normativi.
+//   di Di Mauro, i costi in €/t e la qualità.
 // - INDICATIVE: le coordinate, approssimate all'agglomerato. STIMATE: dimensione d'impresa e ATECO.
-// Per i riceventi che sono impianti di trattamento la "quantità" in ingresso è la capacità autorizzata,
-// non un fabbisogno: per questo la copertura risulta bassa nei match verso Nappi Sud e SRI Sorting.
+// Per i riceventi la quantità in ingresso è la quota di materia prima seconda che possono integrare accanto
+// alla materia vergine, non il fabbisogno totale: lo scambio abbassa gli acquisti di vergine senza sostituirli.
+// Per gli impianti di trattamento (Nappi Sud, SRI Sorting) la quota coincide con la capacità autorizzata.
 
 const SI = {
   parteProcesso: 'si', usoCerto: 'si', usoDiretto: 'si', usoLegale: 'si',
   usoComune: 'si', mercato: 'si', specifiche: 'si', impatti: 'si',
 };
 
-// Rifiuto con codice EER avviato a impianto autorizzato (R13/R12): non è sottoprodotto,
-// ma le condizioni End of Waste non sono escluse a valle del recupero (ipotesi).
-const RIFIUTO_A_RECUPERO = { usoDiretto: 'no', specifiche: 'dubbio' };
-// Materia prima seconda in uscita da un impianto di riciclo: è il prodotto principale del processo,
-// quindi non è un sottoprodotto; la qualifica pertinente è l'End of Waste (ipotesi).
-const MATERIA_PRIMA_SECONDA = { parteProcesso: 'no' };
+// Ipotesi di lavoro: ogni flusso in uscita è utilizzabile direttamente dal ricevente, senza trattamenti
+// intermedi, e rispetta i criteri End of Waste (art. 184-ter). Lo stato dichiarato è quindi 'end_of_waste'
+// e tutte le condizioni sono 'si': il modello lo qualifica come «End of Waste rispettato».
+const EOW = 'end_of_waste';
 
 const AGGLOMERATI = {
   A01: { consorzio: 'ASI Caserta', nome: 'Aversa Nord', sigla: 'CE' },
@@ -68,7 +67,7 @@ const flusso = (id, impresaId, direzione, categoria, descrizione, quantita, qual
 });
 
 export const REALI = {
-  versione: 2,
+  versione: 3,
   area: {
     nome: 'Agglomerati ASI della Campania aderenti a HUB4AIT',
     comune: 'Tre agglomerati: Aversa Nord, Cava de’ Tirreni, Battipaglia',
@@ -80,7 +79,7 @@ export const REALI = {
     infrastrutture: { depuratore: null, reteCalore: null, piattaformaEcologica: null },
     agglomerati: Object.entries(AGGLOMERATI).map(([id, a]) => ({ id, ...a, hub4ait: true })),
     datiReali: true,
-    note: 'Imprese e collegamenti dal «Database prova 2»: 6 imprese (7 siti), 6 collegamenti. Le quantità non riportate nel PDF, i costi e i requisiti normativi sono ipotesi da verificare; le coordinate sono indicative dell’agglomerato.',
+    note: 'Imprese e collegamenti dal «Database prova 2»: 6 imprese (7 siti), 6 collegamenti. Si assume che tutti i flussi siano usabili direttamente e rispettino i criteri End of Waste. Le quantità non riportate nel PDF e i costi sono ipotesi da verificare; le coordinate sono indicative dell’agglomerato.',
   },
   imprese: [
     // A01 · ASI Caserta · Aversa Nord
@@ -96,15 +95,15 @@ export const REALI = {
   ],
   flussi: [
     // MATCH 1 · SRI Recycling → Aristea: scaglie di rPET
-    flusso('F-01', 'AZ01', 'output', 'rpet_scaglie', 'Scaglie di PET riciclato (rPET) da riciclo meccanico', 20000, 2, 'continuo', 0, 'rifiuto', MATERIA_PRIMA_SECONDA,
+    flusso('F-01', 'AZ01', 'output', 'rpet_scaglie', 'Scaglie di PET riciclato (rPET) da riciclo meccanico', 20000, 2, 'continuo', 0, EOW, {},
       'Quantità dal PDF (output 20.000 t/anno su 25.000 t in ingresso). Costo di smaltimento evitato posto a 0: è il prodotto dell’impianto.'),
     flusso('F-02', 'AZ05', 'input', 'rpet_scaglie', 'rPET da usare come materia prima seconda in estrusione', 20000, 2, 'continuo', 1300, 'residuo', {},
-      'Fabbisogno non indicato nel PDF: posto pari all’offerta (ipotesi). Prezzo del PET vergine: ipotesi.'),
+      'Quota di rPET integrabile accanto al PET vergine: il PDF non la indica, posta pari all’offerta (ipotesi). Prezzo del PET vergine: ipotesi.'),
 
     // MATCH 2 · Aristea → Nappi Sud: rifiuti plastici di produzione e imballaggi
-    flusso('F-03', 'AZ05', 'output', 'rifiuti_plastici_produzione', 'Scarti plastici di estrusione e formatura (EER 07 02 13)', 117, 2, 'continuo', 150, 'rifiuto', RIFIUTO_A_RECUPERO,
+    flusso('F-03', 'AZ05', 'output', 'rifiuti_plastici_produzione', 'Scarti plastici di estrusione e formatura (EER 07 02 13)', 117, 2, 'continuo', 150, EOW, {},
       'Quantità dal PDF (Dichiarazione ambientale, anno 2019). Costo di smaltimento: ipotesi.'),
-    flusso('F-04', 'AZ05', 'output', 'imballaggi_plastica', 'Rifiuti di imballaggi in plastica dal confezionamento (EER 15 01 02)', 130, 2, 'continuo', 150, 'rifiuto', RIFIUTO_A_RECUPERO,
+    flusso('F-04', 'AZ05', 'output', 'imballaggi_plastica', 'Rifiuti di imballaggi in plastica dal confezionamento (EER 15 01 02)', 130, 2, 'continuo', 150, EOW, {},
       'Quantità dal PDF (Dichiarazione ambientale, anno 2019). Costo di smaltimento: ipotesi.'),
     flusso('F-05', 'AZ06', 'input', 'rifiuti_plastici_produzione', 'Rifiuti plastici di produzione in R13/R12 (capacità autorizzata, EER 07 02 13)', 4000, 1, 'continuo', 0, 'residuo', {},
       'Capacità massima autorizzata dalla Regione Campania (dal PDF).'),
@@ -112,21 +111,21 @@ export const REALI = {
       'Capacità massima autorizzata dalla Regione Campania (dal PDF).'),
 
     // MATCH 3 · Nappi Sud → SRI Recycling: contenitori in PET post-consumo
-    flusso('F-07', 'AZ06', 'output', 'pet_post_consumo', 'Frazioni di PET selezionate da contenitori post-consumo (EER 19 12 04)', 5000, 2, 'continuo', 0, 'rifiuto', RIFIUTO_A_RECUPERO,
+    flusso('F-07', 'AZ06', 'output', 'pet_post_consumo', 'Frazioni di PET selezionate da contenitori post-consumo (EER 19 12 04)', 5000, 2, 'continuo', 0, EOW, {},
       'Il PDF rimanda al rapporto CORIPET 2024, che elenca Nappi Sud tra i centri di selezione ma non riporta la quantità del singolo impianto: 5.000 t è un’ipotesi.'),
     flusso('F-08', 'AZ01', 'input', 'pet_post_consumo', 'Contenitori in PET post-consumo per il riciclo meccanico', 25000, 2, 'continuo', 300, 'residuo', {},
       'Capacità di 25.000 t/anno dal PDF. Prezzo delle balle di PET: ipotesi.'),
 
     // MATCH 4 · SRI Sorting (CSM) → Jcoplastic: HDPE
-    flusso('F-09', 'AZ02', 'output', 'hdpe_balle', 'Balle pressate di HDPE da separazione meccanica degli imballaggi', 3000, 2, 'continuo', 0, 'rifiuto', MATERIA_PRIMA_SECONDA,
+    flusso('F-09', 'AZ02', 'output', 'hdpe_balle', 'Balle pressate di HDPE da separazione meccanica degli imballaggi', 3000, 2, 'continuo', 0, EOW, {},
       'Il PDF indica 111.000 t/anno di imballaggi selezionati, non la quota di HDPE: 3.000 t è un’ipotesi.'),
     flusso('F-10', 'AZ07', 'input', 'hdpe_balle', 'HDPE da rigenerare come materia prima seconda (fino al 38% di MPS)', 2000, 2, 'continuo', 1200, 'residuo', {},
-      'Fabbisogno non indicato nel PDF: ipotesi. Prezzo dell’HDPE vergine: ipotesi.'),
+      'Quota di HDPE rigenerato integrabile (Jcoplastic arriva fino al 38% di MPS): il PDF non la indica, 2.000 t è un’ipotesi. Prezzo dell’HDPE vergine: ipotesi.'),
 
     // MATCH 5 e 6 · Di Mauro → SRI Sorting CSM (plastica) e piattaforma macero (carta e cartone)
-    flusso('F-11', 'AZ04', 'output', 'imballaggi_plastica', 'Rifiuti di imballaggi in plastica (EER 15 01 02)', 1161, 2, 'continuo', 150, 'rifiuto', RIFIUTO_A_RECUPERO,
+    flusso('F-11', 'AZ04', 'output', 'imballaggi_plastica', 'Rifiuti di imballaggi in plastica (EER 15 01 02)', 1161, 2, 'continuo', 150, EOW, {},
       'Il PDF riporta 2.322 t/anno in totale (2022) per carta e plastica: la ripartizione a metà è un’ipotesi.'),
-    flusso('F-12', 'AZ04', 'output', 'imballaggi_carta', 'Rifiuti di imballaggi in carta e cartone (EER 15 01 01)', 1161, 2, 'continuo', 80, 'rifiuto', RIFIUTO_A_RECUPERO,
+    flusso('F-12', 'AZ04', 'output', 'imballaggi_carta', 'Rifiuti di imballaggi in carta e cartone (EER 15 01 01)', 1161, 2, 'continuo', 80, EOW, {},
       'Il PDF riporta 2.322 t/anno in totale (2022) per carta e plastica: la ripartizione a metà è un’ipotesi.'),
     flusso('F-13', 'AZ02', 'input', 'imballaggi_plastica', 'Imballaggi plastici da selezionare (PET, HDPE)', 111000, 1, 'continuo', 0, 'residuo', {},
       '111.000 t/anno di imballaggi selezionati e avviati a recupero (dal PDF).'),

@@ -29,14 +29,14 @@ const dimensioneTesto = { micro: 'micro-imprese', pmi: 'PMI', grande: 'grandi im
 const FRASE_BENE = {
   flusso: 'la compatibilità tra i flussi',
   distanza: 'la prossimità dei siti',
-  quantita: 'la copertura del fabbisogno',
+  quantita: 'il pieno impiego del flusso offerto',
   normativa: 'la qualificazione normativa',
   economia: 'il vantaggio economico netto',
 };
 const FRASE_MALE = {
   flusso: 'la compatibilità o la qualità del flusso',
   distanza: 'la distanza tra i siti',
-  quantita: 'la copertura parziale del fabbisogno',
+  quantita: 'l’impiego solo parziale del flusso offerto',
   normativa: 'una qualificazione normativa che richiede una procedura in più',
   economia: 'un vantaggio economico sottile',
 };
@@ -55,7 +55,7 @@ function paragrafiProcesso(m, p) {
 
   paragrafi.push(
     `${cedente.nome} cede ${fmtNum(out.quantita)} ${unita} l’anno di ${categoria}: «${out.descrizione}». ` +
-    `${ricevente.nome} ne ha bisogno per «${inp.descrizione}», con un fabbisogno di ${fmtNum(inp.quantita)} ${unita} l’anno.`,
+    `${ricevente.nome} lo impiega per «${inp.descrizione}» e può integrarne fino a ${fmtNum(inp.quantita)} ${unita} l’anno accanto alla materia vergine, riducendone l’acquisto.`,
   );
 
   let compatTesto;
@@ -78,6 +78,7 @@ function paragrafiProcesso(m, p) {
   const esitiTesto = {
     sottoprodotto: 'Sul piano normativo il flusso risulta un sottoprodotto: tutte e quattro le condizioni dell’art. 184-bis sono dichiarate soddisfatte.',
     end_of_waste: 'Sul piano normativo il flusso è oggi un rifiuto, che può uscire dal regime dei rifiuti con una procedura di End of Waste caso per caso (art. 184-ter).',
+    end_of_waste_rispettato: 'Sul piano normativo il flusso nasce come rifiuto, ma rispetta le quattro condizioni dell’art. 184-ter: ha cessato di essere rifiuto e il ricevente può usarlo direttamente come materia prima seconda.',
     rifiuto: 'Sul piano normativo il flusso resta rifiuto: lo scambio richiede adempimenti completi.',
     verifica_specifica: 'Per energia e acqua il quadro è diverso da quello dei materiali: la qualificazione va verificata caso per caso con l’ente competente.',
   };
@@ -168,8 +169,8 @@ function rischiMatch(m, p) {
   } else {
     lista.push('Precarietà: senza un impegno stabile la fornitura può interrompersi. Nel modello batch la continuità vale l’85% del valore nominale.');
   }
-  if (m.copertura < 1) {
-    lista.push(`Il fabbisogno è coperto solo al ${fmtPct(m.copertura)}: il ricevente dovrà integrare con materia vergine.`);
+  if (m.utilizzo < 1) {
+    lista.push(`Il ricevente integra solo il ${fmtPct(m.utilizzo)} del flusso offerto: per il resto ${m.cedente.nome} deve trovare un’altra destinazione.`);
   }
   if (m.qf < 1) {
     lista.push('La qualità non è pienamente adeguata: c’è il rischio di scarti di lavorazione o di respingimento del lotto.');
@@ -203,6 +204,7 @@ function passiSuccessivi(m) {
   const perEsito = {
     sottoprodotto: 'Formalizzare la qualificazione come sottoprodotto con la documentazione prevista, da verificare sul testo di legge (fase 3).',
     end_of_waste: `Avviare la procedura di End of Waste caso per caso, con tempi indicativi di ${m.tempiMesi} mesi (fase 3).`,
+    end_of_waste_rispettato: 'Raccogliere la documentazione che attesta il rispetto dei criteri End of Waste (autorizzazione dell’impianto, dichiarazione di conformità del lotto), da verificare sul testo di legge (fase 3).',
     rifiuto: 'Valutare il regime dei rifiuti con adempimenti completi, oppure cercare un flusso alternativo (fase 3).',
     verifica_specifica: 'Confrontarsi con l’ente competente sul regime di energia o acqua e sulle autorizzazioni di connessione (fase 3).',
   };

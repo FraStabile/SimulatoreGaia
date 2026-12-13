@@ -44,13 +44,20 @@ test('flusso che resta rifiuto: bloccato dalla normativa', () => {
   assert.equal(m.stato, 'bloccato_normativa');
 });
 
-test('i pesi cambiano il punteggio: pesare solo la quantità porta al valore di copertura', () => {
-  const base = trova(esegui(), 'F-13__F-14'); // copertura 65/500 = 13%
+test('i pesi cambiano il punteggio: pesare solo la quantità porta alla quota di flusso integrata', () => {
+  const base = trova(esegui(), 'F-07__F-09'); // il ricevente integra 60.000 m³ su 180.000 offerti = 33%
   const solo = trova(esegui({
     pesi: { flusso: 0, distanza: 0, quantita: 50, normativa: 0, economia: 0 },
-  }), 'F-13__F-14');
+  }), 'F-07__F-09');
   assert.ok(solo.punteggio < base.punteggio, 'con solo la quantità il match deve scendere');
-  assert.ok(solo.criteri.quantita.score < 20);
+  assert.ok(solo.criteri.quantita.score < 40);
+});
+
+test('quantità come integrazione: un flusso piccolo rispetto alla quota integrabile non è penalizzato', () => {
+  const m = trova(esegui(), 'F-13__F-14'); // 65 t offerte, 500 t integrabili
+  assert.equal(m.utilizzo, 1);
+  assert.ok(m.copertura < 0.2, 'la quota dell’integrazione resta solo informativa');
+  assert.ok(m.criteri.quantita.score >= 80);
 });
 
 test('moltiplicatore delle barriere: due barriere alte si amplificano più della somma dei singoli effetti', () => {

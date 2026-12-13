@@ -49,7 +49,10 @@ I test coprono i moduli puri (`normativa`, `matching`, `stime`): coppia compatib
 - **Dal PDF:** imprese, agglomerati, risorse, codici EER, quantità e capacità dove indicate.
 - **Indicative:** le coordinate, prese dall'agglomerato e non dall'indirizzo.
 - **Stimate:** dimensioni d'impresa e ATECO.
-- **Ipotesi:** le quantità che il PDF non riporta (PET di Nappi Sud, HDPE di SRI Sorting, fabbisogni di Aristea e Jcoplastic, ripartizione carta/plastica di Di Mauro), i costi in €/t e i requisiti normativi. Ogni flusso ha un campo `nota` che dice da dove viene il dato.
+- **Ipotesi:** le quantità che il PDF non riporta (PET di Nappi Sud, HDPE di SRI Sorting, quote integrabili di Aristea e Jcoplastic, ripartizione carta/plastica di Di Mauro) e i costi in €/t. Ogni flusso ha un campo `nota` che dice da dove viene il dato.
+- **Assunzioni di lavoro:** tutti i flussi sono utilizzabili direttamente, senza trattamenti intermedi, e rispettano i criteri End of Waste (stato dichiarato *End of Waste*, esito *End of Waste rispettato*). Per i riceventi la quantità in ingresso è la quota di materia prima seconda che integrano accanto alla vergine, non il fabbisogno da coprire.
+
+Nel modello (per entrambi i dataset) il criterio *quantità* misura quanta parte del flusso offerto il ricevente riesce a integrare, non quanto del suo fabbisogno viene coperto.
 
 Dal pannello, *Carica in SYMBIOSIS*, si passa da questo dataset al caso fittizio e viceversa. I test usano ancora il caso fittizio.
 

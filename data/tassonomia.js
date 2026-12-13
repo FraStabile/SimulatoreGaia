@@ -68,6 +68,7 @@ export const STATI_FLUSSO = {
   residuo: 'Residuo',
   sottoprodotto: 'Sottoprodotto candidato',
   rifiuto: 'Rifiuto',
+  end_of_waste: 'End of Waste (criteri rispettati)',
 };
 
 // Divisioni ATECO 2007 (solo le due cifre) usate per il riepilogo settoriale dell'area.

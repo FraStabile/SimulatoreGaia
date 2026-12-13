@@ -48,6 +48,19 @@ test('dichiarato residuo ma condizioni soddisfatte: segnalata la distinzione tra
   assert.match(r.discordanza, /residuo/i);
 });
 
+test('dichiarato End of Waste con le quattro condizioni dell’art. 184-ter soddisfatte: End of Waste rispettato, senza costi', () => {
+  const r = valutaQualificazione(materiale(tutti('si'), 'end_of_waste'));
+  assert.equal(r.esito, 'end_of_waste_rispettato');
+  assert.equal(r.costo.importo, 0);
+  assert.equal(r.discordanza, null);
+});
+
+test('dichiarato End of Waste ma con una condizione in dubbio: niente esito rispettato e discordanza esplicita', () => {
+  const r = valutaQualificazione(materiale(tutti('si', { mercato: 'dubbio', usoCerto: 'dubbio' }), 'end_of_waste'));
+  assert.equal(r.esito, 'end_of_waste');
+  assert.match(r.discordanza, /End of Waste/);
+});
+
 test('dichiarato sottoprodotto ma condizioni non soddisfatte: discordanza esplicita', () => {
   const r = valutaQualificazione(materiale(tutti('si', { usoLegale: 'no' }), 'sottoprodotto'));
   assert.equal(r.esito, 'end_of_waste');
